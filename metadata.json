@@ -1,0 +1,8 @@
+{
+  "name": "দৈনিক আয়-ব্যয় হিসাব-জোম্মান",
+  "description": "সম্পূর্ণ বাংলা দৈনিক ও মাসিক আয়-ব্যয় হিসাব, স্বয়ংক্রিয় ক্যাশ সমন্বয়, Excel/PDF রিপোর্ট এবং নিরাপদ ক্লাউড ও অফলাইন অ্যাকাউন্টিং অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

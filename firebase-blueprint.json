@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user account metadata, role, and account activation status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the user in Bengali or English."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Email address or normalized phone-login email."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Mobile number of the user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "User authorization role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disabled"],
+          "description": "Account activation status controlled by Admin."
+        },
+        "defaultOpeningCash": {
+          "type": "number",
+          "description": "Default opening cash balance in BDT."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "phone",
+        "role",
+        "status",
+        "defaultOpeningCash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthLedger": {
+      "title": "MonthLedger",
+      "description": "Monthly opening cash configuration and carry-forward preference for a specific YYYY-MM month.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "Month identifier in YYYY-MM format."
+        },
+        "year": {
+          "type": "number",
+          "description": "Calendar year."
+        },
+        "month": {
+          "type": "number",
+          "description": "Calendar month number (1-12)."
+        },
+        "openingCash": {
+          "type": "number",
+          "description": "Opening cash carried forward or manually entered for the 1st day of the month."
+        },
+        "carryForwardEnabled": {
+          "type": "boolean",
+          "description": "Whether to auto-carry closing balance from the previous month."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional monthly ledger note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "monthKey",
+        "year",
+        "month",
+        "openingCash",
+        "carryForwardEnabled",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Individual daily income or expense transaction entry belonging strictly to one user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Gregorian ISO date YYYY-MM-DD."
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "Month key YYYY-MM."
+        },
+        "day": {
+          "type": "number",
+          "description": "Day of month (1-31)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Transaction category type."
+        },
+        "serialNo": {
+          "type": "number",
+          "description": "Serial number within the day (1..15+)."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Income or expense description."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive amount in BDT."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional note."
+        },
+        "clientRequestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Idempotency key preventing duplicate writes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "monthKey",
+        "day",
+        "type",
+        "serialNo",
+        "description",
+        "amount",
+        "note",
+        "clientRequestId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and status document accessible only to the owner and admin."
+    },
+    "/users/{userId}/months/{monthId}": {
+      "schema": { "$ref": "#/entities/MonthLedger" },
+      "description": "Per-month opening cash and carry-forward settings for a user."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Daily income and expense line items for a user."
+    }
+  }
+}
